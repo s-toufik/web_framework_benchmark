@@ -158,7 +158,7 @@ Hexagonal, like agent-runtime: the shop knows nothing about web frameworks; each
   shop_benchmark: domain ◄ application (ports) ◄ adapters (oha, httpx, psutil, reports) ◄ bootstrap (CLI)
 ```
 
-`tests/architecture/test_boundaries.py` enforces it: the domain and the application import no framework; the shop imports no web framework and never `bootstrap`; each framework folder imports only its own framework; the benchmark never imports the shop.
+Import-linter contracts in `pyproject.toml` (`[tool.importlinter]`) enforce it, run by `make imports` (`uv run lint-imports`), `make check` and pre-commit: the domain and the application import no framework; the shop imports no web framework and never `bootstrap`; each framework folder imports only its own framework; the benchmark never imports the shop.
 
 ### Project layout
 
@@ -173,7 +173,7 @@ Hexagonal, like agent-runtime: the shop knows nothing about web frameworks; each
 | `src/bootstrap/application/<framework>/` | `router/` (the routes, native), `schema/` (bodies: pydantic for FastAPI and BlackSheep, msgspec for Litestar), `<framework>_api.py` (the app, built with pycraftcore's toolkit) |
 | `src/shop_benchmark/` | The benchmark: `domain/` (endpoint, profile, measurement, report, comparison), `application/` (`Benchmark`, `Preflight`, `CompareFrameworks`), `adapter/` (oha, httpx target, process probe, reports), `workload/` (the eight requests), `configuration/`, `bootstrap/` (CLI), `control_panel.json` |
 | `config/` | YAML configuration (pycraftcore `application_configuration`) |
-| `tests/` | Unit, adapter, contract (every framework, same bytes) and architecture tests |
+| `tests/` | Unit, adapter and contract tests (every framework, same bytes) |
 
 ### A request, start to finish
 
@@ -192,14 +192,15 @@ oha ──GET /v1/products/SKU-00042──► Granian ─► Litestar (pycraftco
 | To add | Do |
 |---|---|
 | An endpoint | A use case and its port in `shop/application/`, wired in `ShopDI._use_cases` and `ShopUseCases`; a route in each `bootstrap/application/<framework>/router/`; its request in `shop_benchmark/workload/catalog.py`; a line in the contract test's `ENDPOINTS` |
-| A framework | A pycraftcore toolkit for it (`pycraftcore.web_<name>`), then `bootstrap/application/<name>/` like the others, a `create_<name>_application` in `shop_application.py`, a `run_<name>` target, its folder in the architecture test and the contract tests' `EVERY_FRAMEWORK` |
+| A framework | A pycraftcore toolkit for it (`pycraftcore.web_<name>`), then `bootstrap/application/<name>/` like the others, a `create_<name>_application` in `shop_application.py`, a `run_<name>` target, its folder in the import contracts of `pyproject.toml` and the contract tests' `EVERY_FRAMEWORK` |
 | A load profile | An entry in `load.profiles` of the control panel; the reports and the comparison pick it up |
 | More realistic work | Change the latencies, catalogue size or image size in `config/debug/`, or a fake API in `shop/adapter/outbound/api/` |
 
 ### Tests and checks
 
 ```bash
-make check        # ruff + ty + pytest
+make check        # ruff + import contracts + ty + pytest
+make imports      # the import-linter contracts in pyproject.toml
 make test
 ```
 
