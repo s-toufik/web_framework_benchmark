@@ -158,7 +158,7 @@ Hexagonal, like agent-runtime: the shop knows nothing about web frameworks; each
   shop_benchmark: domain ◄ application (ports) ◄ adapters (oha, httpx, psutil, reports) ◄ bootstrap (CLI)
 ```
 
-Import-linter contracts in `pyproject.toml` (`[tool.importlinter]`) enforce it, run by `make imports` (`uv run lint-imports`), `make check` and pre-commit: the domain and the application import no framework; the shop imports no web framework and never `bootstrap`; each framework folder imports only its own framework; the benchmark never imports the shop.
+Import-linter contracts in `.importlinter`, at the project's root enforce it, run by `make imports` (`uv run lint-imports .importlinter`), `make check` and pre-commit: the domain and the application import no framework; the shop imports no web framework and never `bootstrap`; each framework folder imports only its own framework; the benchmark never imports the shop.
 
 ### Project layout
 
@@ -192,7 +192,7 @@ oha ──GET /v1/products/SKU-00042──► Granian ─► Litestar (pycraftco
 | To add | Do |
 |---|---|
 | An endpoint | A use case and its port in `shop/application/`, wired in `ShopDI._use_cases` and `ShopUseCases`; a route in each `bootstrap/application/<framework>/router/`; its request in `shop_benchmark/workload/catalog.py`; a line in the contract test's `ENDPOINTS` |
-| A framework | A pycraftcore toolkit for it (`pycraftcore.web_<name>`), then `bootstrap/application/<name>/` like the others, a `create_<name>_application` in `shop_application.py`, a `run_<name>` target, its folder in the import contracts of `pyproject.toml` and the contract tests' `EVERY_FRAMEWORK` |
+| A framework | A pycraftcore toolkit for it (`pycraftcore.web_<name>`), then `bootstrap/application/<name>/` like the others, a `create_<name>_application` in `shop_application.py`, a `run_<name>` target, its folder in the import contracts of `.importlinter` and the contract tests' `EVERY_FRAMEWORK` |
 | A load profile | An entry in `load.profiles` of the control panel; the reports and the comparison pick it up |
 | More realistic work | Change the latencies, catalogue size or image size in `config/debug/`, or a fake API in `shop/adapter/outbound/api/` |
 
@@ -200,7 +200,7 @@ oha ──GET /v1/products/SKU-00042──► Granian ─► Litestar (pycraftco
 
 ```bash
 make check        # ruff + import contracts + ty + pytest
-make imports      # the import-linter contracts in pyproject.toml
+make imports      # the import-linter contracts in .importlinter
 make test
 ```
 

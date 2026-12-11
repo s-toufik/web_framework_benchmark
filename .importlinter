@@ -1,0 +1,116 @@
+[importlinter]
+root_packages =
+    shop
+    shop_benchmark
+    bootstrap
+    pycraftcore
+include_external_packages = True
+
+[importlinter:contract:the-shop-s-layers-adapter-then-application-then]
+name = The shop's layers: adapter, then application, then domain
+type = layers
+containers =
+    shop
+layers =
+    adapter
+    application
+    domain
+
+[importlinter:contract:the-domain-and-the-application-import-no]
+name = The domain and the application import no pydantic and no pycraftcore
+type = forbidden
+source_modules =
+    shop.domain
+    shop.application
+forbidden_modules =
+    pydantic
+    pycraftcore
+allow_indirect_imports = True
+
+[importlinter:contract:the-shop-imports-no-web-framework-never-the]
+name = The shop imports no web framework, never the composition root nor the benchmark
+type = forbidden
+source_modules =
+    shop
+forbidden_modules =
+    fastapi
+    litestar
+    blacksheep
+    starlette
+    msgspec
+    rodi
+    bootstrap
+    shop_benchmark
+allow_indirect_imports = True
+
+[importlinter:contract:the-fastapi-folder-imports-only-its-own]
+name = The fastapi folder imports only its own framework
+type = forbidden
+source_modules =
+    bootstrap.application.fastapi
+forbidden_modules =
+    litestar
+    blacksheep
+    starlette
+    msgspec
+    rodi
+allow_indirect_imports = True
+
+[importlinter:contract:the-litestar-folder-imports-only-its-own]
+name = The litestar folder imports only its own framework
+type = forbidden
+source_modules =
+    bootstrap.application.litestar
+forbidden_modules =
+    fastapi
+    blacksheep
+    starlette
+    rodi
+allow_indirect_imports = True
+
+[importlinter:contract:the-blacksheep-folder-imports-only-its-own]
+name = The blacksheep folder imports only its own framework
+type = forbidden
+source_modules =
+    bootstrap.application.blacksheep
+forbidden_modules =
+    fastapi
+    litestar
+    starlette
+    msgspec
+allow_indirect_imports = True
+
+[importlinter:contract:web-frameworks-are-imported-only-in-their]
+name = Web frameworks are imported only in their folders
+type = forbidden
+source_modules =
+    bootstrap
+forbidden_modules =
+    fastapi
+    litestar
+    blacksheep
+    starlette
+    msgspec
+    rodi
+ignore_imports =
+    bootstrap.application.fastapi -> fastapi
+    bootstrap.application.fastapi.** -> fastapi
+    bootstrap.application.litestar -> litestar
+    bootstrap.application.litestar -> msgspec
+    bootstrap.application.litestar.** -> litestar
+    bootstrap.application.litestar.** -> msgspec
+    bootstrap.application.blacksheep -> blacksheep
+    bootstrap.application.blacksheep -> rodi
+    bootstrap.application.blacksheep.** -> blacksheep
+    bootstrap.application.blacksheep.** -> rodi
+unmatched_ignore_imports_alerting = none
+allow_indirect_imports = True
+
+[importlinter:contract:the-benchmark-never-imports-the-shop]
+name = The benchmark never imports the shop
+type = forbidden
+source_modules =
+    shop_benchmark
+forbidden_modules =
+    shop
+    bootstrap
